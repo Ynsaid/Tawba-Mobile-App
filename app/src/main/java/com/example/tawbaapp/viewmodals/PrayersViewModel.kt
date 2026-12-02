@@ -27,6 +27,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.core.content.edit
+import com.example.tawbaapp.services.PrayerAlarmScheduler
 
 data class PrayerDayData(
     val date: LocalDate,
@@ -77,12 +78,14 @@ class PrayerViewModel(
         Context.MODE_PRIVATE
     )
 
+    private val alarmScheduler = PrayerAlarmScheduler(
+        application
+    )
+
     private val _uiState = MutableStateFlow(PrayerUiState())
     val uiState: StateFlow<PrayerUiState> = _uiState.asStateFlow()
 
-
     private val _prayerTimes = MutableStateFlow<PrayerTimes?>(null)
-
 
     private var activeLocation = readSavedLocation()
     private var requestJob: Job? = null
@@ -162,11 +165,23 @@ class PrayerViewModel(
         }
     }
 
+    fun enablePrayerAlarms() {
+        val today = _uiState.value.today
+
+        if (today == null) {
+            _uiState.value = _uiState.value.copy(
+                error = "لا توجد مواقيت متاحة بعد. حدّث المواقيت ثم أعد المحاولة."
+            )
+            return
+        }
+
+        schedulePrayerAlarms()
+    }
+
     private fun load(location: PrayerLocationChoice) {
         requestJob?.cancel()
         activeLocation = location
 
-        // لا نعرض مواقيت موقع سابق تحت اسم موقع جديد.
         _prayerTimes.value = null
 
         _uiState.value = PrayerUiState(
@@ -189,7 +204,6 @@ class PrayerViewModel(
 
                     currentCoroutineContext().ensureActive()
 
-                    // نتأكد أن تاريخ الطلب مطابق لتاريخ الموقع.
                     val locationDate = LocalDate.now(
                         ZoneId.of(today.zoneId)
                     )
@@ -228,6 +242,8 @@ class PrayerViewModel(
                     today = today,
                     tomorrow = tomorrow
                 )
+
+                schedulePrayerAlarms()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
@@ -237,6 +253,38 @@ class PrayerViewModel(
                     error = "تعذر جلب المواقيت. تحقق من الاتصال واسم المدينة ثم أعد المحاولة."
                 )
             }
+        }
+    }
+
+    private fun schedulePrayerAlarms() {
+        val today = _uiState.value.today ?: return
+
+        val zone = runCatching {
+            ZoneId.of(today.zoneId)
+        }.getOrDefault(
+            ZoneId.of("Africa/Algiers")
+        )
+        // TEMPORARY TEST MODE (Debugging):
+        // Schedule Fajr alarm 2 minutes from current time for testing purposes.
+        val testFajrTime = LocalTime.now().plusMinutes(2).format(DateTimeFormatter.ofPattern("HH:mm"))
+
+        val prayerTimes = listOf(
+            "الفجر" to testFajrTime,
+            "الظهر" to today.times.dhuhr,
+            "العصر" to today.times.asr,
+            "المغرب" to today.times.maghrib,
+            "العشاء" to today.times.isha
+        )
+
+        prayerTimes.forEach { (prayerName, time) ->
+            val prayerTime = today.date
+                .atTime(LocalTime.parse(time))
+                .atZone(zone)
+
+            alarmScheduler.schedulePrayerAlarm(
+                prayerName = prayerName,
+                prayerTime = prayerTime
+            )
         }
     }
 
@@ -317,7 +365,6 @@ class PrayerViewModel(
 
             val zone = metadata.getString("timezone")
 
-            // التحقق مبكرًا من المنطقة الزمنية.
             ZoneId.of(zone)
 
             return PrayerDayData(
