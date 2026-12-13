@@ -8,12 +8,12 @@ import android.app.Service
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.tawbaapp.R
+import androidx.core.net.toUri
 
 class AdhanPlaybackService : Service() {
 
@@ -28,7 +28,7 @@ class AdhanPlaybackService : Service() {
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
-        startId: Int
+        startId: Int,
     ): Int {
         val prayerName = intent?.getStringExtra(
             PrayerAlarmReceiver.EXTRA_PRAYER_NAME
@@ -63,7 +63,7 @@ class AdhanPlaybackService : Service() {
                         .build()
                 )
 
-                setDataSource(applicationContext, Uri.parse(ADHAN_ASSET_PATH))
+                setDataSource(applicationContext, ADHAN_ASSET_PATH.toUri())
                 prepare()
                 start()
                 Log.d("AdhanPlaybackService", "Adhan playback started successfully")
@@ -110,7 +110,7 @@ class AdhanPlaybackService : Service() {
     }
 
     private fun createNotification(
-        prayerName: String
+        prayerName: String,
     ): Notification {
         val stopIntent = Intent(
             this,
@@ -161,6 +161,7 @@ class AdhanPlaybackService : Service() {
     override fun onDestroy() {
         Log.d("AdhanPlaybackService", "Service onDestroy")
         releasePlayer()
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 

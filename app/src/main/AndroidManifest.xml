@@ -57,6 +57,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".services.AdhanStopReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".services.BootCompletedReceiver"
             android:exported="true">
             <intent-filter>

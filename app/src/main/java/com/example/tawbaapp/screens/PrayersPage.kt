@@ -111,7 +111,7 @@ private suspend fun getPrayerDeviceLocation(
 
     val available = manager.getProviders(true)
 
-    // قراءة واحدة فقط، وليس تتبعًا مستمرًا.
+
     val provider = when {
         fineGranted &&
                 LocationManager.GPS_PROVIDER in available -> {
@@ -614,7 +614,7 @@ private fun PrayerCountdownCard(
         }
     }
 
-    // قائمة المواعيد تنشأ عند تغير البيانات فقط.
+
     val schedule = remember(today, tomorrow, prayers) {
         val currentDay = prayers.map {
             it.name to today.date
