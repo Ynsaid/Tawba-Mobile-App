@@ -77,7 +77,9 @@ private data class HomeColors(
     val reading: Color,
     val listening: Color,
     val prayers: Color,
-    val adhkar: Color
+    val adhkar: Color,
+    val qibla: Color,
+    val hadith: Color
 )
 
 private val homeReaders = listOf(
@@ -198,7 +200,9 @@ fun SectionPage(
                 reading = Color(0xFF192D38),
                 listening = Color(0xFF322333),
                 prayers = Color(0xFF1B3328),
-                adhkar = Color(0xFF35301F)
+                adhkar = Color(0xFF35301F),
+                qibla = Color(0xFF1B2E36),
+                hadith = Color(0xFF2E2036)
             )
         } else {
             HomeColors(
@@ -211,7 +215,9 @@ fun SectionPage(
                 reading = Color(0xFFEAF2FA),
                 listening = Color(0xFFF7EAF1),
                 prayers = Color(0xFFE7F3EA),
-                adhkar = Color(0xFFFAF2DA)
+                adhkar = Color(0xFFFAF2DA),
+                qibla = Color(0xFFE8F4F8),
+                hadith = Color(0xFFF3E9F9)
             )
         }
     }
@@ -334,6 +340,39 @@ fun SectionPage(
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 navController.navigate("adhkars") { launchSingleTop = true }
+                            }
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        HomeSectionCard(
+                            title = "القبلة",
+                            subtitle = "اتجاه الكعبة",
+                            imageRes = R.drawable.qibla_svg_icon,
+                            backgroundColor = colors.qibla,
+                            textColor = colors.text,
+                            secondaryColor = colors.secondary,
+                            font = cairoBold,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                navController.navigate("qibla") { launchSingleTop = true }
+                            }
+                        )
+
+                        HomeSectionCard(
+                            title = "الحديث الشريف",
+                            subtitle = "من هدي النبي ﷺ",
+                            imageRes = R.drawable.hadith_svg_icon,
+                            backgroundColor = colors.hadith,
+                            textColor = colors.text,
+                            secondaryColor = colors.secondary,
+                            font = cairoBold,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                navController.navigate("hadith") { launchSingleTop = true }
                             }
                         )
                     }

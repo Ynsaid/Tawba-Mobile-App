@@ -169,6 +169,20 @@ class MainActivity : ComponentActivity() {
                         val title = backStackEntry.arguments?.getString("title") ?: ""
                         AdhkarDetailPage(title, navController, darkModeViewModel)
                     }
+
+                    composable("qibla") {
+                        QiblaPage(
+                            navController = navController,
+                            darkModeViewModel = darkModeViewModel
+                        )
+                    }
+
+                    composable("hadith") {
+                        HadithPage(
+                            navController = navController,
+                            darkModeViewModel = darkModeViewModel
+                        )
+                    }
                 }
             }
         }

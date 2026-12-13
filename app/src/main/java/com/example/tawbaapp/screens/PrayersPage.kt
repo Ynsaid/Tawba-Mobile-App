@@ -38,6 +38,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.navigation.NavController
 import com.example.tawbaapp.R
 import com.example.tawbaapp.ui.theme.Green
+import com.example.tawbaapp.utils.*
 import com.example.tawbaapp.viewmodals.DarkModeViewModel
 import com.example.tawbaapp.viewmodals.PrayerDayData
 import com.example.tawbaapp.viewmodals.PrayerViewModel
@@ -70,95 +71,6 @@ private data class SalahItem(
     val name: String,
     val time: String
 )
-
-private class PrayerLocationDisabled : Exception()
-
-private fun hasPrayerLocationPermission(
-    context: Context
-): Boolean {
-    return listOf(
-        Manifest.permission.ACCESS_FINE_LOCATION,
-        Manifest.permission.ACCESS_COARSE_LOCATION
-    ).any {
-        ContextCompat.checkSelfPermission(
-            context,
-            it
-        ) == PackageManager.PERMISSION_GRANTED
-    }
-}
-
-@SuppressLint("MissingPermission")
-private suspend fun getPrayerDeviceLocation(
-    context: Context
-): Location {
-    if (!hasPrayerLocationPermission(context)) {
-        throw SecurityException()
-    }
-
-    val manager = context.getSystemService(
-        Context.LOCATION_SERVICE
-    ) as LocationManager
-
-    if (!LocationManagerCompat.isLocationEnabled(manager)) {
-        throw PrayerLocationDisabled()
-    }
-
-    val fineGranted =
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-    val available = manager.getProviders(true)
-
-
-    val provider = when {
-        fineGranted &&
-                LocationManager.GPS_PROVIDER in available -> {
-            LocationManager.GPS_PROVIDER
-        }
-
-        LocationManager.NETWORK_PROVIDER in available -> {
-            LocationManager.NETWORK_PROVIDER
-        }
-
-        else -> throw IllegalStateException(
-            "No location provider"
-        )
-    }
-
-    return suspendCancellableCoroutine { continuation ->
-        val cancellation = android.os.CancellationSignal()
-        continuation.invokeOnCancellation {
-            cancellation.cancel()
-        }
-
-        try {
-            LocationManagerCompat.getCurrentLocation(
-                manager,
-                provider,
-                cancellation,
-                ContextCompat.getMainExecutor(context)
-            ) { location ->
-                if (continuation.isActive) {
-                    if (location != null) {
-                        continuation.resume(location)
-                    } else {
-                        continuation.resumeWithException(
-                            IllegalStateException(
-                                "Location unavailable"
-                            )
-                        )
-                    }
-                }
-            }
-        } catch (exception: Exception) {
-            if (continuation.isActive) {
-                continuation.resumeWithException(exception)
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)

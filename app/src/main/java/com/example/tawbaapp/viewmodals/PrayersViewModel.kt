@@ -264,12 +264,12 @@ class PrayerViewModel(
         }.getOrDefault(
             ZoneId.of("Africa/Algiers")
         )
-        // TEMPORARY TEST MODE (Debugging):
-        // Schedule Fajr alarm 2 minutes from current time for testing purposes.
-        val testFajrTime = LocalTime.now().plusMinutes(2).format(DateTimeFormatter.ofPattern("HH:mm"))
+
+
+        // val testFajrTime = LocalTime.now().plusMinutes(2).format(DateTimeFormatter.ofPattern("HH:mm"))
 
         val prayerTimes = listOf(
-            "الفجر" to testFajrTime,
+            "الفجر" to today.times.fajr,
             "الظهر" to today.times.dhuhr,
             "العصر" to today.times.asr,
             "المغرب" to today.times.maghrib,
